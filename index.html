@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🐕 Frenchie Hangman</title>
+    <style>
+        /* ============================================
+           FRENCHIE HANGMAN - STYLES
+           ============================================ */
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        /* ============================================
+           HEADER
+           ============================================ */.game-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }.game-title {
+            font-size: 3rem;
+            color: #fff;
+            text-shadow: 3px 3px 6px rgba(0,0,0,0.3);
+            margin-bottom: 5px;
+        }.game-subtitle {
+            color: rgba(255,255,255,0.8);
+            font-size: 1.1rem;
+        }
+
+        /* ============================================
+           WELCOME SCREEN
+           ============================================ */.welcome-screen {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 500px;
+            width: 100%;
+        }.welcome-screen.hidden {
+            display: none;
+        }.welcome-frenchie {
+            font-size: 80px;
+            margin-bottom: 20px;
+            animation: bounce 1s ease infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }.welcome-title {
+            font-size: 2rem;
+            color: #333;
+            margin-bottom: 30px;
+        }.input-group {
+            margin-bottom: 25px;
+            text-align: left;
+        }.input-group label {
+            display: block;
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 8px;
+            font-size: 1rem;
+        }.input-group input {
+            width: 100%;
+            padding: 15px;
+            font-size: 1.1rem;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            transition: border-color 0.3s;
+        }.input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }.category-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }.category-btn {
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }.category-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+        }.category-btn.movies {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }.category-btn.actors {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }.category-btn.superheroes {
+            background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            color: white;
+        }
+
+        /* ============================================
+           GAME SCREEN
+           ============================================ */.game-screen {
+            display: none;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 900px;
+            width: 100%;
+        }.game-screen.active {
+            display: block;
+        }.game-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #eee;
+        }.player-info {
+            font-size: 1.2rem;
+            color: #333;
+        }.player-name {
+            font-weight: bold;
+            color: #667eea;
+        }.category-info {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+        }.game-content {
+            display: flex;
+            gap: 30px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        /* ============================================
+           FRENCHIE HANGMAN DRAWING
+           ============================================ */.hangman-area {
+            flex: 1;
+            min-width: 300px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }.frenchie-container {
+            width: 280px;
+            height: 320px;
+            position: relative;
+            background: linear-gradient(180deg, #87CEEB 0%, #98FB98 100%);
+            border-radius: 20px;
+            border: 4px solid #333;
+            overflow: hidden;
+        }
+
+        /* Gallows */.gallows {
+            position: absolute;
+            bottom: 20px;
+            left: 40px;
+        }.gallows-base {
+            width: 120px;
+            height: 10px;
+            background: #8B4513;
+            border-radius: 3px;
+        }.gallows-pole {
+            position: absolute;
+            bottom: 10px;
+            left: 20px;
+            width: 12px;
+            height: 200px;
+            background: #8B4513;
+            border-radius: 3px;
+        }.gallows-top {
+            position: absolute;
+            bottom: 200px;
+            left: 20px;
+            width: 130px;
+            height: 12px;
+            background: #8B4513;
+            border-radius: 3px;
+        }.gallows-rope {
+            position: absolute;
+            bottom: 160px;
+            left: 130px;
+            width: 4px;
+            height: 40px;
+            background: #DEB887;
+        }
+
+        /* Frenchie Parts - Hidden by default */.frenchie-part {
+            position: absolute;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+        }.frenchie-part.visible {
+            opacity: 1;
+        }
+
+        /* Frenchie Body */.frenchie-body {
+            bottom: 60px;
+            left: 100px;
+            width: 80px;
+            height: 60px;
+            background: #D2B48C;
+            border-radius: 40px 40px 30px 30px;
+            border: 3px solid #333;
+        }
+
+        /* Frenchie Head */.frenchie-head {
+            bottom: 110px;
+            left: 105px;
+            width: 70px;
+            height: 55px;
+            background: #D2B48C;
+            border-radius: 50% 50% 40% 40%;
+            border: 3px solid #333;
+        }
+
+        /* Frenchie Face Features */.frenchie-face {
+            bottom: 110px;
+            left: 105px;
+            width: 70px;
+            height: 55px;
+        }.frenchie-eye-left,.frenchie-eye-right {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: #333;
+            border-radius: 50%;
+        }.frenchie-eye-left {
+            top: 15px;
+            left: 15px;
+        }.frenchie-eye-right {
+            top: 15px;
+            right: 15px;
+        }.frenchie-nose {
+            position: absolute;
+            bottom: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 12px;
+            background: #333;
+            border-radius: 50%;
+        }.frenchie-mouth {
+            position: absolute;
+            bottom: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 15px;
+            height: 8px;
+            border-bottom: 3px solid #333;
+            border-radius: 0 0 50% 50%;
+        }
+
+        /* Frenchie Ears */.frenchie-ear-left {
+            bottom: 155px;
+            left: 105px;
+            width: 20px;
+            height: 35px;
+            background: #D2B48C;
+            border-radius: 50% 50% 20% 20%;
+            border: 3px solid #333;
+            transform: rotate(-15deg);
+        }.frenchie-ear-right {
+            bottom: 155px;
+            left: 155px;
+            width: 20px;
+            height: 35px;
+            background: #D2B48C;
+            border-radius: 50% 50% 20% 20%;
+            border: 3px solid #333;
+            transform: rotate(15deg);
+        }
+
+        /* Frenchie Legs */.frenchie-leg-fl {
+            bottom: 30px;
+            left: 105px;
+            width: 15px;
+            height: 35px;
+            background: #D2B48C;
+            border: 3px solid #333;
+            border-radius: 5px;
+        }.frenchie-leg-fr {
+            bottom: 30px;
+            left: 160px;
+            width: 15px;
+            height: 35px;
+            background: #D2B48C;
+            border: 3px solid #333;
+            border-radius: 5px;
+        }.frenchie-leg-bl {
+            bottom: 25px;
+            left: 115px;
+            width: 15px;
+            height: 30px;
+            background: #C4A67C;
+            border: 3px solid #333;
+            border-radius: 5px;
+        }.frenchie-leg-br {
+            bottom: 25px;
+            left: 150px;
+            width: 15px;
+            height: 30px;
+            background: #C4A67C;
+            border: 3px solid #333;
+            border-radius: 5px;
+        }
+
+        /* Frenchie Tail */.frenchie-tail {
+            bottom: 85px;
+            left: 170px;
+            width: 20px;
+            height: 15px;
+            background: #D2B48C;
+            border: 3px solid #333;
+            border-radius: 50%;
+        }.wrong-count {
+            margin-top: 15px;
+            font-size: 1.2rem;
+            color: #e74c3c;
+            font-weight: bold;
+        }
+
+        /* ============================================
+           WORD DISPLAY
+           ============================================ */.word-area {
+            flex: 1;
+            min-width: 300px;
+        }.word-display {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 30px;
+            min-height: 60px;
+        }.letter-slot {
+            width: 40px;
+            height: 50px;
+            border-bottom: 4px solid #333;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+            text-transform: uppercase;
+        }.letter-slot.space {
+            border-bottom: none;
+            width: 20px;
+        }.letter-slot.revealed {
+            color: #27ae60;
+            animation: popIn 0.3s ease;
+        }
+
+        @keyframes popIn {
+            0% { transform: scale(0); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+
+        /* ============================================
+           KEYBOARD
+           ============================================ */.keyboard {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            max-width: 500px;
+            margin: 0 auto;
+        }.key-btn {
+            width: 45px;
+            height: 50px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            background: linear-gradient(180deg, #f8f9fa 0%, #e9ecef 100%);
+            color: #333;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: all 0.2s;
+            position: relative;
+        }.key-btn:hover:not(.used) {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+            background: linear-gradient(180deg, #fff 0%, #f8f9fa 100%);
+        }.key-btn.used {
+            cursor: not-allowed;
+            opacity: 0.5;
+        }.key-btn.correct {
+            background: linear-gradient(180deg, #27ae60 0%, #2ecc71 100%);
+            color: white;
+        }.key-btn.wrong {
+            background: linear-gradient(180deg, #c0392b 0%, #e74c3c 100%);
+            color: white;
+        }.key-btn.x-mark {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2.5rem;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            pointer-events: none;
+        }
+
+        /* ============================================
+           HINT BUTTON
+           ============================================ */.hint-section {
+            margin-top: 20px;
+            text-align: center;
+        }.hint-btn {
+            padding: 10px 25px;
+            font-size: 1rem;
+            font-weight: bold;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            background: linear-gradient(135deg, #f39c12 0%, #e74c3c 100%);
+            color: white;
+            transition: all 0.3s;
+        }.hint-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }.hint-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }.hint-text {
+            margin-top: 10px;
+            font-style: italic;
+            color: #666;
+            font-size: 0.95rem;
+        }
+
+        /* Result Overlay */.result-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }.result-overlay.active { display: flex; }.result-box {
+            background: white;
+            border-radius: 25px;
+            padding: 40px;
+            text-align: center;
+            max-width: 450px;
+            width: 90%;
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            0% { transform: scale(0.5); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }.result-emoji { font-size: 100px; margin-bottom: 20px; }.result-emoji.crying { animation: cry 0.5s ease infinite; }
+
+        @keyframes cry {
+            0%, 100% { transform: rotate(-5deg); }
+            50% { transform: rotate(5deg); }
+        }.result-title { font-size: 2rem; margin-bottom: 15px; font-weight: bold; }.result-title.win { color: #27ae60; }.result-title.lose { color: #e74c3c; }.result-message { font-size: 1.2rem; color: #555; margin-bottom: 10px; }.result-word { font-size: 1.3rem; color: #333; font-weight: bold; margin-bottom: 25px; }.play-again-btn {
+            padding: 15px 40px; font-size: 1.2rem; font-weight: bold;
+            border: none; border-radius: 30px; cursor: pointer;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white; transition: all 0.3s;
+        }.play-again-btn:hover { transform: scale(1.05); box-shadow: 0 10px 30px rgba(0,0,0,0.3); }
+
+        /* Confetti */.confetti {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 1001; overflow: hidden;
+        }.confetti-piece {
+            position: absolute; width: 10px; height: 20px;
+            top: -20px; animation: confettiFall 3s ease-out forwards;
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(0) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+                /* Tears for crying frenchie */.tear {
+            position: absolute;
+            width: 8px;
+            height: 12px;
+            background: #87CEEB;
+            border-radius: 50% 50% 50% 50%;
+            animation: tearFall 1s ease-in infinite;
+        }.tear.left { left: 30%; }.tear.right { right: 30%; }.tear.right { animation-delay: 0.5s; }
+
+        @keyframes tearFall {
+            0% { transform: translateY(0); opacity: 1; }
+            100% { transform: translateY(30px); opacity: 0; }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="game-header">
+        <h1 class="game-title">🐕 Frenchie Hangman</h1>
+        <p class="game-subtitle">Save the French Bulldog!</p>
+    </div>
+
+    <!-- Welcome Screen -->
+    <div class="welcome-screen" id="welcomeScreen">
+        <div class="welcome-frenchie">🐕</div>
+        <h2 class="welcome-title">Welcome to Frenchie Hangman!</h2>
+        
+        <div class="input-group">
+            <label for="playerName">Enter Your Name:</label>
+            <input type="text" id="playerName" placeholder="Your name here..." maxlength="20">
+        </div>
+
+        <label class="category-label">Choose a Category:</label>
+        <div class="category-buttons">
+            <button class="category-btn movies" onclick="startGame('movies')">🎬 Movies</button>
+            <button class="category-btn actors" onclick="startGame('actors')">🎭 Actors</button>
+            <button class="category-btn superheroes" onclick="startGame('superheroes')">🦸 Superheroes</button>
+        </div>
+    </div>
+
+    <!-- Game Screen -->
+    <div class="game-screen" id="gameScreen">
+        <div class="game-info">
+            <div class="player-info">Player: <span class="player-name" id="displayName">Player</span></div>
+            <div class="category-info" id="displayCategory">Movies</div>
+        </div>
+
+        <div class="game-content">
+            <!-- Frenchie Hangman Drawing -->
+            <div class="hangman-area">
+                <div class="frenchie-container">
+                    <!-- Gallows -->
+                    <div class="gallows-base"></div>
+                    <div class="gallows-pole"></div>
+                    <div class="gallows-top"></div>
+                    <div class="gallows-rope"></div>
+
+                    <!-- Frenchie Parts (6 parts = 6 wrong guesses) -->
+                    <div class="frenchie-part frenchie-head" id="part1"></div>
+                    <div class="frenchie-part frenchie-face" id="part2">
+                        <div class="eye left"></div>
+                        <div class="eye right"></div>
+                        <div class="nose"></div>
+                    </div>
+                    <div class="frenchie-part frenchie-ear-left" id="part3"></div>
+                    <div class="frenchie-part frenchie-ear-right" id="part4"></div>
+                    <div class="frenchie-part frenchie-body" id="part5"></div>
+                    <div class="frenchie-part frenchie-leg-left" id="part6"></div>
+                    <div class="frenchie-part frenchie-leg-right" id="part7"></div>
+                    <div class="frenchie-part frenchie-tail" id="part8"></div>
+                </div>
+                <div class="wrong-count">Wrong Guesses: <span id="wrongCount">0</span> / 6</div>
+            </div>
+
+            <!-- Word and Keyboard -->
+            <div class="word-area">
+                <div class="word-display" id="wordDisplay"></div>
+                <div class="keyboard" id="keyboard"></div>
+                
+                <div class="hint-section">
+                    <button class="hint-btn" id="hintBtn" onclick="showHint()">💡 Get Hint</button>
+                    <p class="hint-text" id="hintText"></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Result Overlay -->
+    <div class="result-overlay" id="resultOverlay">
+        <div class="result-box">
+            <div class="result-emoji" id="resultEmoji">🐕</div>
+            <h2 class="result-title" id="resultTitle">Congratulations!</h2>
+            <p class="result-message" id="resultMessage">You saved the Frenchie!</p>
+            <p class="result-word" id="resultWord">The word was: EXAMPLE</p>
+            <button class="play-again-btn" onclick="playAgain()">🔄 Play Again</button>
+        </div>
+    </div>
+
+    <!-- Confetti Container -->
+    <div class="confetti" id="confettiContainer"></div>
+
+<script>
+// ============================================================
+// FRENCHIE HANGMAN - GAME LOGIC
+// ============================================================
+
+// Word lists for each category
+const wordLists = {
+    movies: [
+        { word: "TITANIC", hint: "A ship that sinks in the Atlantic" },
+        { word: "AVATAR", hint: "Blue aliens on a distant moon" },
+        { word: "INCEPTION", hint: "Dreams within dreams" },
+        { word: "GLADIATOR", hint: "A Roman warrior seeks revenge" },
+        { word: "JAWS", hint: "A shark terrorizes a beach town" },
+        { word: "FROZEN", hint: "Let it go, let it go!" },
+        { word: "MATRIX", hint: "Red pill or blue pill?" },
+        { word: "JURASSIC PARK", hint: "Dinosaurs come back to life" },
+        { word: "FORREST GUMP", hint: "Life is like a box of chocolates" },
+        { word: "THE GODFATHER", hint: "An offer you can't refuse" },
+        { word: "PULP FICTION", hint: "Tarantino's crime masterpiece" },
+        { word: "FINDING NEMO", hint: "A clownfish searches for his son" },
+        { word: "THE LION KING", hint: "Hakuna Matata" },
+        { word: "STAR WARS", hint: "May the force be with you" },
+        { word: "ROCKY", hint: "A boxer from Philadelphia" }
+    ],
+    actors: [
+        { word: "TOM HANKS", hint: "Cast Away and Forrest Gump star" },
+        { word: "MERYL STREEP", hint: "Most Oscar-nominated actress" },
+        { word: "LEONARDO DICAPRIO", hint: "Finally won Oscar for The Revenant" },
+        { word: "JENNIFER LAWRENCE", hint: "The Hunger Games heroine" },
+        { word: "BRAD PITT", hint: "Fight Club and Troy star" },
+        { word: "SCARLETT JOHANSSON", hint: "Black Widow in Marvel films" },
+        { word: "DENZEL WASHINGTON", hint: "Training Day Oscar winner" },
+        { word: "JULIA ROBERTS", hint: "Pretty Woman star" },
+        { word: "MORGAN FREEMAN", hint: "Famous narrator voice" },
+        { word: "ANGELINA JOLIE", hint: "Lara Croft actress" },
+        { word: "ROBERT DOWNEY JR", hint: "Iron Man himself" },
+        { word: "SANDRA BULLOCK", hint: "Speed and Gravity star" },
+        { word: "JOHNNY DEPP", hint: "Captain Jack Sparrow" },
+        { word: "NATALIE PORTMAN", hint: "Black Swan ballerina" },
+        { word: "WILL SMITH", hint: "Fresh Prince turned movie star" }
+    ],
+    superheroes: [
+        { word: "SPIDER MAN", hint: "Bitten by a radioactive spider" },
+        { word: "BATMAN", hint: "The Dark Knight of Gotham" },
+        { word: "SUPERMAN", hint: "Man of Steel from Krypton" },
+        { word: "WONDER WOMAN", hint: "Amazon princess warrior" },
+        { word: "IRON MAN", hint: "Genius billionaire in a suit" },
+        { word: "CAPTAIN AMERICA", hint: "Super soldier with a shield" },
+        { word: "THOR", hint: "Norse god of thunder" },
+        { word: "HULK", hint: "You won't like him when he's angry" },
+        { word: "BLACK PANTHER", hint: "King of Wakanda" },
+        { word: "AQUAMAN", hint: "King of Atlantis" },
+        { word: "FLASH", hint: "The fastest man alive" },
+        { word: "GREEN LANTERN", hint: "Power ring from space" },
+        { word: "WOLVERINE", hint: "Mutant with adamantium claws" },
+        { word: "DEADPOOL", hint: "Merc with a mouth" },
+        { word: "DOCTOR STRANGE", hint: "Sorcerer Supreme" }
+    ]
+};
+
+// Game state variables
+let currentWord = "";
+let currentHint = "";
+let guessedLetters = [];
+let wrongGuesses = 0;
+let maxWrongGuesses = 6;
+let playerName = "Player";
+let currentCategory = "";
+let gameOver = false;
+let hintUsed = false;
+
+// Frenchie parts to reveal (in order)
+const frenchieParts = ['part1', 'part2', 'part3', 'part4', 'part5', 'part6'];
+
+// ============================================================
+// GAME INITIALIZATION
+// ============================================================
+
+function startGame(category) {
+    // Get player name
+    const nameInput = document.getElementById('playerName').value.trim();
+    playerName = nameInput || "Player";
+    currentCategory = category;
+
+    // Select random word from category
+    const wordList = wordLists[category];
+    const randomIndex = Math.floor(Math.random() * wordList.length);
+    currentWord = wordList[randomIndex].word;
+    currentHint = wordList[randomIndex].hint;
+
+    // Reset game state
+    guessedLetters = [];
+    wrongGuesses = 0;
+    gameOver = false;
+    hintUsed = false;
+
+    // Update UI
+    document.getElementById('displayName').textContent = playerName;
+    document.getElementById('displayCategory').textContent = 
+        category.charAt(0).toUpperCase() + category.slice(1);
+
+    // Hide welcome, show game
+    document.getElementById('welcomeScreen').classList.add('hidden');
+    document.getElementById('gameScreen').classList.add('active');
+
+    // Reset frenchie parts
+    frenchieParts.forEach(partId => {
+        document.getElementById(partId).classList.remove('visible');
+    });
+
+    // Reset displays
+    document.getElementById('wrongCount').textContent = '0';
+    document.getElementById('hintText').textContent = '';
+    document.getElementById('hintBtn').disabled = false;
+
+    // Create word display and keyboard
+    createWordDisplay();
+    createKeyboard();
+}
+
+// ============================================================
+// WORD DISPLAY
+// ============================================================
+
+function createWordDisplay() {
+    const wordDisplay = document.getElementById('wordDisplay');
+    wordDisplay.innerHTML = '';
+
+    for (let char of currentWord) {
+        const slot = document.createElement('div');
+        slot.className = 'letter-slot';
+        
+        if (char === ' ') {
+            slot.classList.add('space');
+        } else {
+            slot.dataset.letter = char;
+        }
+        
+        wordDisplay.appendChild(slot);
+    }
+}
+
+function updateWordDisplay() {
+    const slots = document.querySelectorAll('.letter-slot');
+    let allRevealed = true;
+
+    slots.forEach(slot => {
+        const letter = slot.dataset.letter;
+        if (letter && guessedLetters.includes(letter)) {
+            slot.textContent = letter;
+            slot.classList.add('revealed');
+        } else if (letter) {
+            allRevealed = false;
+        }
+    });
+
+    // Check for win
+    if (allRevealed && !gameOver) {
+        gameOver = true;
+        setTimeout(() => showResult(true), 500);
+    }
+}
+
+// ============================================================
+// KEYBOARD
+// ============================================================
+
+function createKeyboard() {
+    const keyboard = document.getElementById('keyboard');
+    keyboard.innerHTML = '';
+
+    const letters = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+    for (let letter of letters) {
+        const key = document.createElement('button');
+        key.className = 'key-btn';
+        key.textContent = letter;
+        key.dataset.letter = letter;
+        key.onclick = () => guessLetter(letter);
+        keyboard.appendChild(key);
+    }
+}
+
+function guessLetter(letter) {
+    if (gameOver || guessedLetters.includes(letter)) return;
+
+    guessedLetters.push(letter);
+
+    const keyBtn = document.querySelector(`.key-btn[data-letter="${letter}"]`);
+
+    if (currentWord.includes(letter)) {
+        // Correct guess
+        keyBtn.classList.add('used', 'correct');
+        updateWordDisplay();
+    } else {
+        // Wrong guess
+        keyBtn.classList.add('used', 'wrong');
+        
+        // Add X mark
+        const xMark = document.createElement('span');
+        xMark.className = 'x-mark';
+        xMark.textContent = '✕';
+        keyBtn.appendChild(xMark);
+
+        wrongGuesses++;
+        document.getElementById('wrongCount').textContent = wrongGuesses;
+
+        // Show frenchie part
+        if (wrongGuesses <= frenchieParts.length) {
+            document.getElementById(frenchieParts[wrongGuesses - 1]).classList.add('visible');
+        }
+
+        // Check for loss
+        if (wrongGuesses >= maxWrongGuesses) {
+            gameOver = true;
+            setTimeout(() => showResult(false), 500);
+        }
+    }
+}
+
+// ============================================================
+// HINT SYSTEM
+// ============================================================
+
+function showHint() {
+    if (hintUsed) return;
+    
+    hintUsed = true;
+    document.getElementById('hintText').textContent = `💡 Hint: ${currentHint}`;
+    document.getElementById('hintBtn').disabled = true;
+}
+
+// ============================================================
+// GAME RESULTS
+// ============================================================
+
+function showResult(won) {
+    const overlay = document.getElementById('resultOverlay');
+    const emoji = document.getElementById('resultEmoji');
+    const title = document.getElementById('resultTitle');
+    const message = document.getElementById('resultMessage');
+    const wordReveal = document.getElementById('resultWord');
+
+    if (won) {
+        // WIN
+        emoji.textContent = '🐕';
+        emoji.classList.remove('crying');
+        title.textContent = `🎉 Congratulations, ${playerName}! 🎉`;
+        title.className = 'result-title win';
+        message.textContent = 'You saved the Frenchie! Great job!';
+        
+        // Show confetti
+        createConfetti();
+    } else {
+        // LOSE
+        emoji.innerHTML = '😢🐕😢';
+        emoji.classList.add('crying');
+        title.textContent = `Oh no, ${playerName}!`;
+        title.className = 'result-title lose';
+        message.textContent = 'The Frenchie is so sad... Try again!';
+    }
+
+    wordReveal.textContent = `The answer was: ${currentWord}`;
+    overlay.classList.add('active');
+}
+
+// ============================================================
+// CONFETTI EFFECT
+// ============================================================
+
+function createConfetti() {
+    const container = document.getElementById('confettiContainer');
+    container.innerHTML = '';
+    
+    const colors = [
+        '#f94144', '#f3722c', '#f8961e', '#f9844a', '#f9c74f',
+        '#90be6d', '#43aa8b', '#4d908e', '#577590', '#277da1',
+        '#e63946', '#a8dadc', '#457b9d', '#1d3557', '#ffbe0b',
+        '#fb5607', '#ff006e', '#8338ec', '#3a86ff', '#06ffa5'
+    ];
+    
+    // Create 150 confetti pieces
+    for (let i = 0; i < 150; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti-piece';
+        confetti.style.left = Math.random() * 100 + '%';
+        confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.animationDelay = Math.random() * 3 + 's';
+        confetti.style.animationDuration = (Math.random() * 2 + 2) + 's';
+        
+        // Random shapes
+        const shapes = ['square', 'rectangle', 'circle'];
+        const shape = shapes[Math.floor(Math.random() * shapes.length)];
+        
+        if (shape === 'circle') {
+            confetti.style.borderRadius = '50%';
+            confetti.style.width = '10px';
+            confetti.style.height = '10px';
+        } else if (shape === 'rectangle') {
+            confetti.style.width = '8px';
+            confetti.style.height = '16px';
+        } else {
+            confetti.style.width = '10px';
+            confetti.style.height = '10px';
+        }
+        
+        container.appendChild(confetti);
+    }
+    
+    // Clear confetti after animation
+    setTimeout(() => {
+        container.innerHTML = '';
+    }, 5000);
+}
+
+// ============================================================
+// PLAY AGAIN
+// ============================================================
+
+function playAgain() {
+    // Hide result overlay
+    document.getElementById('resultOverlay').classList.remove('active');
+    
+    // Hide game screen
+    document.getElementById('gameScreen').classList.remove('active');
+    
+    // Show welcome screen
+    document.getElementById('welcomeScreen').classList.remove('hidden');
+    
+    // Clear confetti
+    document.getElementById('confettiContainer').innerHTML = '';
+    
+    // Reset frenchie parts
+    frenchieParts.forEach(partId => {
+        document.getElementById(partId).classList.remove('visible');
+    });
+}
+
+// ============================================================
+// KEYBOARD INPUT SUPPORT
+// ============================================================
+
+document.addEventListener('keydown', (e) => {
+    // Only process if game screen is active and game not over
+    if (!document.getElementById('gameScreen').classList.contains('active')) return;
+    if (gameOver) return;
+    
+    const key = e.key.toUpperCase();
+    
+    // Check if it's a letter A-Z
+    if (/^[A-Z]$/.test(key)) {
+        guessLetter(key);
+    }
+});
+
+// Allow Enter key to start game from welcome screen
+document.getElementById('playerName').addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+        // Default to movies category if Enter pressed
+        startGame('movies');
+    }
+});
+
+// ============================================================
+// INITIALIZATION
+// ============================================================
+
+// Focus on name input when page loads
+window.onload = () => {
+    document.getElementById('playerName').focus();
+};
+
+console.log('🐕 Frenchie Hangman loaded! Good luck saving the pup!');
+</script>
+</body>
+</html> 
